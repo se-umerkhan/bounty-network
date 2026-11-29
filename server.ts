@@ -15,7 +15,7 @@ import {
 } from 'viem';
 import { sepolia } from 'viem/chains';
 import { z } from 'zod';
-import { BOUNTY_ESCROW_ABI, ERC20_ABI } from './src/contracts/bountyEscrowAbi.ts';
+import { BOUNTY_ESCROW_ABI, ERC20_ABI } from './src/contracts/bountyEscrowAbi';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
