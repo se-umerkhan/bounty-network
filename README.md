@@ -15,9 +15,7 @@
 
 * **Multi-Token Escrow Vault:** Native support for **ETH** and standard **ERC-20** assets via OpenZeppelin's `SafeERC20`, handling non-standard token return values (such as USDT) safely.
 * **Automated Approval & Funding Flow:** Seamless two-step ERC-20 `approve()` and `createAndFundBounty()` execution directly through MetaMask.
-* **Live Multi-Currency Balance Viewer:** Real-time parallel RPC reads (`balanceOf`) displaying the connected wallet's live balances across all supported Ethereum assets.
 * **Time-Boxed Escrow Enforcement:** Enforces strict submission windows (up to 48 hours) with creator-triggered winner payouts and trustless refunds for expired, unfulfilled bounties.
-* **Hybrid On-Chain + Off-Chain Indexing:** Combines immutable Solidity state transitions with **Supabase** metadata indexing for instant search, category filtering, and submission tracking.
 
 ---
 
@@ -32,16 +30,6 @@
 
 ---
 
-## Smart Contract Architecture
-
-The escrow lifecycle is governed by `contracts/BountyNetworkMultiTokenEscrow.sol`:
-
-1. **`createAndFundBounty(...)`** — Locks native `ETH` (`msg.value`) or transfers `ERC-20` tokens into the contract vault and registers the deadline and metadata hash on-chain.
-2. **`submitWork(...)`** — Records a builder's submission URI/proof on-chain while preventing creators from submitting to their own bounties.
-3. **`selectWinner(...)`** — Releases 100% of the escrowed reward directly from the contract vault to the chosen contributor's wallet.
-4. **`refundExpiredBounty(...)`** — Allows the creator to reclaim locked funds if the deadline expires with zero approved submissions.
-
-> **Security Safeguards:** Protected against reentrancy attacks via `nonReentrant` modifiers and checks-effects-interactions state ordering.
 
 ---
 
