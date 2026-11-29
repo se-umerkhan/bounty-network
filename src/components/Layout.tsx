@@ -71,6 +71,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const navigate = useNavigate();
   const {
     wallet,
+    dataLoadError,
+    refreshAll,
     globalSearch,
     setGlobalSearch,
     connectWallet,
@@ -647,6 +649,14 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
         {/* Main Viewport */}
         <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          {dataLoadError && (
+            <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded border border-[#F59E0B]/40 bg-[#141416] px-4 py-3 text-sm text-[#F5F5F5]">
+              <span>{dataLoadError}</span>
+              <button type="button" onClick={() => void refreshAll()} className="font-semibold text-[#F59E0B] hover:underline">
+                Retry
+              </button>
+            </div>
+          )}
           {children}
         </main>
       </div>

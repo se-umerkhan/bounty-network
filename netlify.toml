@@ -1,0 +1,50 @@
+[build]
+  command = "bun run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[dev]
+  command = "bun run dev:frontend"
+  targetPort = 5173
+
+[[redirects]]
+  from = "/explore"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/bounties/:id"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/create"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/setup"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/what-is-web3"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/my-bounties"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/my-submissions"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/transactions"
+  to = "/index.html"
+  status = 200

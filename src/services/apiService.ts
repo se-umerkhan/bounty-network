@@ -1,4 +1,3 @@
-import { getSupabaseClient } from './supabaseClient';
 import {
   Bounty,
   BountyCategory,
@@ -9,7 +8,7 @@ import {
   TransactionRecord,
   TransactionStatus,
   TransactionType,
-} from '../../types/bounty';
+} from '../types/bounty';
 
 interface RawBountyRow {
   id: string;
@@ -183,17 +182,20 @@ function mapTransactionRow(row: RawTransactionRow): TransactionRecord {
 }
 
 async function handleJson<T>(res: Response): Promise<T> {
-  const data = await res.json().catch(() => ({}));
+  const data = await res.json().catch(() => null);
   if (!res.ok) {
-    throw new Error((data as { error?: string }).error || `Request failed (${res.status})`);
+    throw new Error((data as { error?: string } | null)?.error || `Request failed (${res.status})`);
   }
+  if (data === null || typeof data !== 'object') throw new Error('Unexpected API response.');
   return data as T;
 }
 
 export const apiService = {
   async getConfigStatus(): Promise<PlatformConfigStatus> {
     const res = await fetch('/api/config/status');
-    return handleJson<PlatformConfigStatus>(res);
+    const status = await handleJson<PlatformConfigStatus>(res);
+    if (typeof status.databaseReady !== 'boolean') throw new Error('Unexpected API status response.');
+    return status;
   },
 
   async requestAuthNonce(address: string): Promise<{
@@ -224,21 +226,6 @@ export const apiService = {
   },
 
   async fetchBounties(): Promise<{ bounties: Bounty[]; configured: boolean }> {
-    const supabase = getSupabaseClient();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from('bounties')
-        .select('*, submissions ( id, contributor_address, status )')
-        .order('created_at', { ascending: false });
-
-      if (!error && Array.isArray(data)) {
-        return {
-          bounties: (data as RawBountyRow[]).map(mapBountyRow),
-          configured: true,
-        };
-      }
-    }
-
     const res = await fetch('/api/bounties');
     const data = await handleJson<{ bounties: RawBountyRow[]; configured: boolean }>(res);
     return {
@@ -252,36 +239,6 @@ export const apiService = {
     submissions: Submission[];
     transactions: TransactionRecord[];
   } | null> {
-    const supabase = getSupabaseClient();
-    if (supabase) {
-      const { data: bountyData, error: bErr } = await supabase
-        .from('bounties')
-        .select('*, submissions ( id, contributor_address, status )')
-        .eq('id', id)
-        .maybeSingle();
-
-      if (!bErr && bountyData) {
-        const [{ data: subsData }, { data: txsData }] = await Promise.all([
-          supabase
-            .from('submissions')
-            .select('*')
-            .eq('bounty_id', id)
-            .order('created_at', { ascending: false }),
-          supabase
-            .from('transactions')
-            .select('*')
-            .eq('bounty_id', id)
-            .order('created_at', { ascending: false }),
-        ]);
-
-        return {
-          bounty: mapBountyRow(bountyData as RawBountyRow),
-          submissions: ((subsData ?? []) as RawSubmissionRow[]).map(mapSubmissionRow),
-          transactions: ((txsData ?? []) as RawTransactionRow[]).map(mapTransactionRow),
-        };
-      }
-    }
-
     const res = await fetch(`/api/bounties/${encodeURIComponent(id)}`);
     if (res.status === 404) return null;
     const data = await handleJson<{
@@ -297,19 +254,6 @@ export const apiService = {
   },
 
   async fetchMySubmissions(address: string): Promise<Submission[]> {
-    const supabase = getSupabaseClient();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from('submissions')
-        .select('*')
-        .eq('contributor_address', address.toLowerCase())
-        .order('created_at', { ascending: false });
-
-      if (!error && Array.isArray(data)) {
-        return (data as RawSubmissionRow[]).map(mapSubmissionRow);
-      }
-    }
-
     const res = await fetch(
       `/api/submissions/by-wallet/${encodeURIComponent(address)}`
     );
@@ -318,24 +262,6 @@ export const apiService = {
   },
 
   async fetchTransactions(address?: string | null): Promise<TransactionRecord[]> {
-    const supabase = getSupabaseClient();
-    if (supabase) {
-      let query = supabase
-        .from('transactions')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (address) {
-        const normalized = address.toLowerCase();
-        query = query.or(`sender_address.eq.${normalized},recipient_address.eq.${normalized}`);
-      }
-
-      const { data, error } = await query;
-      if (!error && Array.isArray(data)) {
-        return (data as RawTransactionRow[]).map(mapTransactionRow);
-      }
-    }
-
     const url = address
       ? `/api/transactions?address=${encodeURIComponent(address)}`
       : '/api/transactions';

@@ -56,8 +56,6 @@ export const SEPOLIA_SUPPORTED_TOKENS: readonly SupportedToken[] = [
 export const ENV_CONFIG = {
   sepoliaRpcUrl: (import.meta.env.VITE_SEPOLIA_RPC_URL || '').trim(),
   contractAddress: (import.meta.env.VITE_BOUNTY_CONTRACT_ADDRESS || '').trim(),
-  supabaseUrl: (import.meta.env.VITE_SUPABASE_URL || '').trim(),
-  supabaseAnonKey: (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim(),
 };
 
 export function hasValidContractAddress(address?: string | null): address is `0x${string}` {

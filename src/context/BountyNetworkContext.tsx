@@ -16,8 +16,7 @@ import {
   OnChainSummary,
 } from '../services/contracts/escrowContractService';
 import { formatWalletError } from '../services/wallet/metamaskService';
-import { apiService } from '../services/supabase/apiService';
-import { getSupabaseClient } from '../services/supabase/supabaseClient';
+import { apiService } from '../services/apiService';
 
 export interface ToastMessage {
   id: string;
@@ -32,6 +31,7 @@ interface BountyNetworkContextValue {
   transactions: TransactionRecord[];
   onChainSummary: OnChainSummary | null;
   configStatus: PlatformConfigStatus | null;
+  dataLoadError: string | null;
   isLoading: boolean;
   wallet: WalletState;
   toasts: ToastMessage[];
@@ -83,6 +83,7 @@ export const BountyNetworkProvider: React.FC<{ children: React.ReactNode }> = ({
   const [transactions, setTransactions] = useState<TransactionRecord[]>([]);
   const [onChainSummary, setOnChainSummary] = useState<OnChainSummary | null>(null);
   const [configStatus, setConfigStatus] = useState<PlatformConfigStatus | null>(null);
+  const [dataLoadError, setDataLoadError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [globalSearch, setGlobalSearch] = useState<string>('');
@@ -112,12 +113,19 @@ export const BountyNetworkProvider: React.FC<{ children: React.ReactNode }> = ({
     refreshBalance,
   } = useMetaMaskWallet(pushToast);
 
-  const refreshAll = useCallback(async () => {
-    setIsLoading(true);
+  const refreshAll = useCallback(async (showLoading = true) => {
+    if (showLoading) setIsLoading(true);
+    let errorMessage = 'The backend is temporarily unavailable.';
     try {
       const status = await apiService.getConfigStatus();
       setConfigStatus(status);
+      errorMessage = 'The database is temporarily unavailable.';
+      if (!status.databaseReady) {
+        setDataLoadError(errorMessage);
+        return;
+      }
 
+      errorMessage = 'Bounty and transaction data could not be loaded.';
       const contractAddress = status.contractAddress || ENV_CONFIG.contractAddress || null;
       const [bountyResp, txList, chainSummary, subsList] = await Promise.all([
         apiService.fetchBounties(),
@@ -148,36 +156,21 @@ export const BountyNetworkProvider: React.FC<{ children: React.ReactNode }> = ({
       setTransactions(enrichedTxs);
       setOnChainSummary(chainSummary);
       setMySubmissions(subsList);
+      setDataLoadError(null);
     } catch {
-      // Errors surfaced gracefully via empty/config states
+      setDataLoadError(errorMessage);
     } finally {
-      setIsLoading(false);
+      if (showLoading) setIsLoading(false);
     }
   }, [wallet.address]);
 
   useEffect(() => {
     void refreshAll();
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void refreshAll(false);
+    }, 30_000);
+    return () => window.clearInterval(interval);
   }, [refreshAll]);
-
-  useEffect(() => {
-    if (!configStatus?.supabaseSchemaReady) return;
-    const supabase = getSupabaseClient();
-    if (!supabase) return;
-
-    const channel = supabase
-      .channel('bounty-network-shared-feed')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'bounties' }, () => {
-        void refreshAll();
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'submissions' }, () => {
-        void refreshAll();
-      })
-      .subscribe();
-
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-  }, [configStatus?.supabaseSchemaReady, refreshAll]);
 
   const getActiveContractAddress = useCallback((): `0x${string}` => {
     const addr = configStatus?.contractAddress || ENV_CONFIG.contractAddress;
@@ -196,7 +189,11 @@ export const BountyNetworkProvider: React.FC<{ children: React.ReactNode }> = ({
     if (!wallet.isSepolia) {
       throw new Error('Switch MetaMask to Ethereum Sepolia before submitting transactions.');
     }
-    if (wallet.authToken) return wallet.authToken;
+    if (wallet.authToken) {
+      const status = await apiService.getConfigStatus();
+      if (!status.databaseReady) throw new Error('The database is unavailable. Try again before submitting a transaction.');
+      return wallet.authToken;
+    }
 
     const token = await authenticateWallet();
     if (!token) {
@@ -530,6 +527,7 @@ export const BountyNetworkProvider: React.FC<{ children: React.ReactNode }> = ({
         transactions,
         onChainSummary,
         configStatus,
+        dataLoadError,
         isLoading,
         wallet,
         toasts,

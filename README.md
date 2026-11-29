@@ -23,7 +23,7 @@
 * **Automated Approval & Funding Flow:** Seamless two-step ERC-20 `approve()` and `createAndFundBounty()` execution directly through MetaMask.
 * **Live Multi-Currency Balance Viewer:** Real-time parallel RPC reads (`balanceOf`) displaying the connected wallet's live balances across all supported Ethereum assets.
 * **Time-Boxed Escrow Enforcement:** Enforces strict submission windows (up to 48 hours) with creator-triggered winner payouts and trustless refunds for expired, unfulfilled bounties.
-* **Hybrid On-Chain + Off-Chain Indexing:** Combines immutable Solidity state transitions with **Supabase** metadata indexing for instant search, category filtering, and submission tracking.
+* **Hybrid On-Chain + Off-Chain Indexing:** Combines immutable Solidity state transitions with PostgreSQL metadata indexing for search, category filtering, and submission tracking.
 
 ---
 
@@ -34,7 +34,7 @@
 | **Smart Contracts** | Solidity `^0.8.24`, Hardhat, OpenZeppelin (`ReentrancyGuard`, `SafeERC20`, `IERC20`) |
 | **Frontend UI** | React, TypeScript, Vite, Tailwind CSS, Lucide Icons |
 | **Web3 Client** | Ethers.js / Viem, MetaMask JSON-RPC Provider |
-| **Database & API** | Supabase (PostgreSQL), Vercel Serverless Functions |
+| **Database & API** | Netlify Database (PostgreSQL), Drizzle ORM, Express on Netlify Server |
 
 ---
 
@@ -61,7 +61,9 @@ bounty-network/
 ├── src/
 │   ├── hooks/          # Custom Web3 wallet, balance & contract hooks
 │   ├── pages/          # Overview, Explore, Create Bounty, Workspace & Setup Guide
-│   ├── services/       # Ethers/Viem contract adapters & Supabase client
+│   ├── services/       # Contract adapters and same-origin API client
 │   └── utils/          # Token configs, formatters & chain helpers
-├── supabase/           # Database schema & migrations
+├── db/                 # Drizzle database schema and client
+├── netlify/            # Express server entry point and database migrations
+├── supabase/           # Legacy schema reference (not used by Netlify)
 └── .env.example        # Environment variable template

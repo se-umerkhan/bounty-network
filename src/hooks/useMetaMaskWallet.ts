@@ -4,7 +4,7 @@ import {
   isMetaMaskInstalled,
   metamaskService,
 } from '../services/wallet/metamaskService';
-import { apiService } from '../services/supabase/apiService';
+import { apiService } from '../services/apiService';
 import { WalletState } from '../types/bounty';
 
 export function useMetaMaskWallet(

@@ -115,8 +115,7 @@ export interface WalletState {
 }
 
 export interface PlatformConfigStatus {
-  supabaseConfigured: boolean;
-  supabaseSchemaReady?: boolean;
+  databaseReady: boolean;
   contractConfigured: boolean;
   rpcConfigured: boolean;
   contractAddress: string | null;

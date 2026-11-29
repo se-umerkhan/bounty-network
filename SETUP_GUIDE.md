@@ -1,15 +1,15 @@
 # Bounty Network — Setup, Contract Deployment & Run Guide
 
-Bounty Network uses **MetaMask + viem** on **Ethereum Sepolia**, a **Solidity (`contracts/BountyNetworkEscrow.sol`)** escrow contract compiled & deployed with **Hardhat**, and an **Express** verification server (with optional **Supabase** persistence).
+Bounty Network uses **MetaMask + viem** on **Ethereum Sepolia**, a **Solidity (`contracts/BountyNetworkEscrow.sol`)** escrow contract compiled and deployed with **Hardhat**, and an **Express** verification API on **Netlify Server** backed by **Netlify Database**.
 
-> **Note:** Connecting MetaMask and funding bounties on Sepolia do **not** require Supabase credentials or a paid RPC key. MetaMask acts as your transaction provider and public Sepolia RPC fallbacks are built in. Only deploying `BountyNetworkEscrow.sol` and setting `VITE_BOUNTY_CONTRACT_ADDRESS` is required before on-chain escrow funding works.
+> **Note:** No Supabase credentials or paid RPC key are needed. Netlify supplies the database connection and applies the checked-in migrations at deploy time. A deployed `BountyNetworkEscrow.sol` and `VITE_BOUNTY_CONTRACT_ADDRESS` are still needed for on-chain escrow funding.
 
 ---
 
 ## 1. Install Dependencies
 
 ```bash
-npm install
+bun install
 ```
 
 ---
@@ -65,18 +65,22 @@ Verify your balance in MetaMask on the **Sepolia** network before deploying.
    ```env
    VITE_BOUNTY_CONTRACT_ADDRESS=0xYourDeployedContractAddress
    ```
-   *(Optional)* You can also set `SEPOLIA_RPC_URL` / `VITE_SEPOLIA_RPC_URL` (Alchemy/Infura) and Supabase credentials (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` after running `supabase/schema.sql`) if you want custom RPC throughput or database persistence across server restarts.
+   *(Optional)* Set `SEPOLIA_RPC_URL` / `VITE_SEPOLIA_RPC_URL` if you want to use a custom RPC provider.
 
 ---
 
 ## 5. Restart & Test Bounty Funding
 
-1. Restart the dev server so Vite and Express reload `.env`:
+1. Use Node.js 24 and Netlify CLI 27.17 or newer. From a checkout linked to the Netlify project, start Vite and Express together:
    ```bash
-   npm run dev
+   netlify db migrations apply
+   bun run dev
    ```
+   The first command prepares your local database. Open the frontend at `http://localhost:5173`. Vite proxies `/api` to Netlify Dev on port 8889. Check `http://localhost:8889/api/config/status` for `databaseReady: true`.
 2. Open the app, click **Connect Wallet**, and make sure MetaMask is on **Sepolia**.
 3. Go to **Create Bounty**, enter a title, summary, description, deliverables, acceptance criteria, reward (e.g., `0.01` Sepolia ETH), and duration (`6`, `12`, `24`, or `48` hours).
 4. Click **Review Transaction Summary**, then **Confirm & Fund in MetaMask**.
 5. Sign the wallet verification prompt, approve the Sepolia escrow transaction in MetaMask, wait for Sepolia confirmation, and open the **Sepolia Etherscan** link to inspect your live transaction.
+
+Netlify Database starts empty. Records from an existing Supabase project are not imported automatically; the old SQL is kept as a reference for a separate data migration.
 

@@ -24,7 +24,7 @@ import {
   getEffectiveBountyStatus,
   isBountyRefundEligible,
 } from '../services/bountyDomain';
-import { apiService } from '../services/supabase/apiService';
+import { apiService } from '../services/apiService';
 import { addressesEqual, formatAddress } from '../services/wallet/metamaskService';
 import {
   Bounty,
@@ -161,7 +161,7 @@ export const BountyDetailPage: React.FC = () => {
           Bounty not found
         </h2>
         <p className="text-sm text-[#A1A1AA] mb-5">
-          This bounty does not exist in Supabase or has not been indexed yet.
+          This bounty does not exist or has not been indexed yet.
         </p>
         <Link
           to="/explore"
