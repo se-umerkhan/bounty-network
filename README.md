@@ -3,13 +3,11 @@
 **A decentralized, multi-token escrow bounty protocol built on Ethereum for rapid Web3 task execution.**
 
 
-![Demo Screenshot](demo-bc.png)
-
-
-
 ## Overview
 
 **Bounty Network** eliminates payment friction and counterparty risk in short-turnaround Web3 development. Task creators lock rewards in native **ETH** or **ERC-20 tokens** (`USDC`, `USDT`, `LINK`, `WETH`, or any custom ERC-20 address) inside a non-custodial Solidity escrow vault with strict 48-hour deadlines. Builders submit verifiable deliverables on-chain and receive instant, trustless payouts upon approval.
+
+![Demo Screenshot](demo-bc.png)
 
 ---
 
