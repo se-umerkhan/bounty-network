@@ -1,0 +1,220 @@
+export const BOUNTY_ESCROW_ABI = [
+  {
+    type: 'error',
+    name: 'AlreadySubmitted',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'BountyNotActive',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'BountyNotFound',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'CreatorCannotSubmit',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'DeadlinePassed',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'EmptyMetadataReference',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'InvalidDuration',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'InvalidEthValue',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'InvalidReward',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'ReviewPeriodNotElapsed',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'SubmissionNotFound',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'TransferFailed',
+    inputs: [],
+  },
+  {
+    type: 'error',
+    name: 'UnauthorizedCreator',
+    inputs: [],
+  },
+  {
+    type: 'event',
+    name: 'BountyCreated',
+    inputs: [
+      { name: 'bountyId', type: 'uint256', indexed: true },
+      { name: 'creator', type: 'address', indexed: true },
+      { name: 'token', type: 'address', indexed: true },
+      { name: 'reward', type: 'uint256', indexed: false },
+      { name: 'deadline', type: 'uint256', indexed: false },
+      { name: 'reviewDeadline', type: 'uint256', indexed: false },
+      { name: 'metadataRef', type: 'string', indexed: false },
+      { name: 'contentHash', type: 'bytes32', indexed: false },
+    ],
+  },
+  {
+    type: 'event',
+    name: 'BountyRefunded',
+    inputs: [
+      { name: 'bountyId', type: 'uint256', indexed: true },
+      { name: 'creator', type: 'address', indexed: true },
+      { name: 'token', type: 'address', indexed: false },
+      { name: 'refundAmount', type: 'uint256', indexed: false },
+    ],
+  },
+  {
+    type: 'event',
+    name: 'SubmissionReceived',
+    inputs: [
+      { name: 'bountyId', type: 'uint256', indexed: true },
+      { name: 'submissionId', type: 'uint256', indexed: true },
+      { name: 'contributor', type: 'address', indexed: true },
+      { name: 'submissionRef', type: 'string', indexed: false },
+      { name: 'contentHash', type: 'bytes32', indexed: false },
+      { name: 'submittedAt', type: 'uint256', indexed: false },
+    ],
+  },
+  {
+    type: 'event',
+    name: 'WinnerSelected',
+    inputs: [
+      { name: 'bountyId', type: 'uint256', indexed: true },
+      { name: 'submissionId', type: 'uint256', indexed: true },
+      { name: 'winner', type: 'address', indexed: true },
+      { name: 'token', type: 'address', indexed: false },
+      { name: 'rewardAmount', type: 'uint256', indexed: false },
+    ],
+  },
+  {
+    type: 'function',
+    name: 'MAX_BOUNTY_DURATION',
+    stateMutability: 'view',
+    inputs: [],
+    outputs: [{ name: '', type: 'uint256' }],
+  },
+  {
+    type: 'function',
+    name: 'MIN_BOUNTY_DURATION',
+    stateMutability: 'view',
+    inputs: [],
+    outputs: [{ name: '', type: 'uint256' }],
+  },
+  {
+    type: 'function',
+    name: 'REVIEW_PERIOD',
+    stateMutability: 'view',
+    inputs: [],
+    outputs: [{ name: '', type: 'uint256' }],
+  },
+  {
+    type: 'function',
+    name: 'createAndFundBounty',
+    stateMutability: 'payable',
+    inputs: [
+      { name: 'durationSeconds', type: 'uint256' },
+      { name: 'token', type: 'address' },
+      { name: 'rewardAmount', type: 'uint256' },
+      { name: 'metadataRef', type: 'string' },
+      { name: 'contentHash', type: 'bytes32' },
+    ],
+    outputs: [{ name: 'bountyId', type: 'uint256' }],
+  },
+  {
+    type: 'function',
+    name: 'refundExpiredBounty',
+    stateMutability: 'nonpayable',
+    inputs: [{ name: 'bountyId', type: 'uint256' }],
+    outputs: [],
+  },
+  {
+    type: 'function',
+    name: 'selectWinner',
+    stateMutability: 'nonpayable',
+    inputs: [
+      { name: 'bountyId', type: 'uint256' },
+      { name: 'submissionId', type: 'uint256' },
+    ],
+    outputs: [],
+  },
+  {
+    type: 'function',
+    name: 'submitWork',
+    stateMutability: 'nonpayable',
+    inputs: [
+      { name: 'bountyId', type: 'uint256' },
+      { name: 'submissionRef', type: 'string' },
+      { name: 'contentHash', type: 'bytes32' },
+    ],
+    outputs: [{ name: 'submissionId', type: 'uint256' }],
+  },
+] as const;
+
+export const ERC20_ABI = [
+  {
+    type: 'function',
+    name: 'symbol',
+    stateMutability: 'view',
+    inputs: [],
+    outputs: [{ name: '', type: 'string' }],
+  },
+  {
+    type: 'function',
+    name: 'decimals',
+    stateMutability: 'view',
+    inputs: [],
+    outputs: [{ name: '', type: 'uint8' }],
+  },
+  {
+    type: 'function',
+    name: 'balanceOf',
+    stateMutability: 'view',
+    inputs: [{ name: 'account', type: 'address' }],
+    outputs: [{ name: '', type: 'uint256' }],
+  },
+  {
+    type: 'function',
+    name: 'allowance',
+    stateMutability: 'view',
+    inputs: [
+      { name: 'owner', type: 'address' },
+      { name: 'spender', type: 'address' },
+    ],
+    outputs: [{ name: '', type: 'uint256' }],
+  },
+  {
+    type: 'function',
+    name: 'approve',
+    stateMutability: 'nonpayable',
+    inputs: [
+      { name: 'spender', type: 'address' },
+      { name: 'amount', type: 'uint256' },
+    ],
+    outputs: [{ name: '', type: 'bool' }],
+  },
+] as const;

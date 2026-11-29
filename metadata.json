@@ -1,0 +1,6 @@
+{
+  "name": "Bounty Network",
+  "description": "Competitive Web3 micro-bounty marketplace. Post challenges, compete, and earn rewards on Sepolia Testnet.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

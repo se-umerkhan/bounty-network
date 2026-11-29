@@ -1,0 +1,16 @@
+{
+  "/app/applet/contracts/BountyNetworkEscrow.sol": {
+    "jobHash": "solc-0_8_24-25e1486ad9146b9b88b67928529c73dfafa0174f",
+    "isolated": false,
+    "compilerType": "solc",
+    "artifactPaths": [
+      "/app/applet/artifacts/contracts/BountyNetworkEscrow.sol/BountyNetworkEscrow.json"
+    ],
+    "buildInfoPath": "/app/applet/artifacts/build-info/solc-0_8_24-25e1486ad9146b9b88b67928529c73dfafa0174f.json",
+    "buildInfoOutputPath": "/app/applet/artifacts/build-info/solc-0_8_24-25e1486ad9146b9b88b67928529c73dfafa0174f.output.json",
+    "typeFilePath": "/app/applet/artifacts/contracts/BountyNetworkEscrow.sol/artifacts.d.ts",
+    "wasm": false,
+    "artifactsDirectory": "/app/applet/artifacts",
+    "emitsTypeDeclarations": true
+  }
+}
