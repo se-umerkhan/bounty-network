@@ -6,7 +6,7 @@
 
 
 
-[Bounty Network Preview](demo-bc.png)
+![Demo Screenshot](demo-bc.png)
 
 ---
 
