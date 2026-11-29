@@ -6,8 +6,7 @@
 
 
 
-<!-- Uncomment the line below once demo.png is added to the repository root -->
-<!-- ![Bounty Network Preview](./demo.png) -->
+[Bounty Network Preview](./demo-bc.png)
 
 ---
 
