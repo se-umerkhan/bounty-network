@@ -1,14 +1,11 @@
 
 # Bounty Network
-
 **A decentralized, multi-token escrow bounty protocol built on Ethereum for rapid Web3 task execution.**
-
-
 
 
 ![Demo Screenshot](demo-bc.png)
 
----
+
 
 ## Overview
 
